@@ -58,7 +58,7 @@ main { width: min(72rem, calc(100% - 2rem)); margin: 0 auto; padding: 2.75rem 0;
 #lists { display: grid; gap: .4rem; margin-top: 1rem; }
 form { display: grid; gap: .75rem; margin-top: 1.25rem; }
 label { display: grid; gap: .3rem; font-size: .9rem; }
-input, button { font: inherit; }
+input, button, select { font: inherit; }
 input {
   min-width: 0;
   width: 100%;
@@ -79,7 +79,7 @@ button {
   font-weight: 650;
   cursor: pointer;
 }
-button:disabled { opacity: .55; cursor: default; }
+button:disabled, select:disabled { opacity: .55; cursor: default; }
 button:not(:disabled):hover { filter: brightness(1.12); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .quiet { border-color: var(--line); background: #262920; color: inherit; }
@@ -92,10 +92,19 @@ button:not(:disabled):hover { filter: brightness(1.12); }
 #films { list-style: none; padding: 0; margin: 1rem 0 0; }
 .film { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; padding: .85rem 0; border-top: 1px solid var(--line); }
 .film-info { flex: 1 1 11rem; min-width: 0; }
-.status { font-size: .875rem; border-radius: 2rem; padding: .2rem .6rem; background: #2b2e26; color: #e1e3d7; }
+.film-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.status {
+  min-height: 2.7rem;
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+  padding: .45rem .6rem;
+  font-size: .875rem;
+  background: #2b2e26;
+  color: #e1e3d7;
+}
 .status.started { background: #44351c; color: #ffe0a5; }
 .status.watched { background: #233a2c; color: #bde8c9; }
-.watch { font-size: .875rem; }
+.remove-film { font-size: .875rem; color: #f4b5ad; }
 @media (max-width: 44rem) {
   main { padding-top: 1.75rem; }
   .layout { grid-template-columns: minmax(0, 1fr); }

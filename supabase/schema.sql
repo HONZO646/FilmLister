@@ -71,7 +71,7 @@ begin
     return result;
   end if;
 
-  -- Serialize draws from the same list. Film row locks also cover overlapping lists.
+  -- Serialize changes within a list. Film row locks also cover overlapping lists.
   perform 1 from film_lister.lists l where l.id = film_lister_change.list_id for update;
   if not found then
     raise exception 'Список не найден.';
@@ -99,8 +99,8 @@ begin
         update film_lister.films set status = 'started'
         where title_key = film_key returning title into result;
       end if;
-    when 'watch' then
-      update film_lister.films f set status = 'watched'
+    when 'queued', 'started', 'watched', 'watch' then
+      update film_lister.films f set status = case when action = 'watch' then 'watched' else action end
       where f.title_key = value and exists (
         select 1 from film_lister.entries e
         where e.list_id = film_lister_change.list_id and e.title_key = f.title_key
@@ -108,6 +108,10 @@ begin
       if not found then
         raise exception 'Фильм не найден в этом списке.';
       end if;
+    when 'remove' then
+      delete from film_lister.entries e using film_lister.films f
+      where e.list_id = film_lister_change.list_id and e.title_key = value and f.title_key = e.title_key
+      returning f.title into result;
     else
       raise exception 'Неизвестное действие.';
   end case;

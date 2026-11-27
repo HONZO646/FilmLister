@@ -5,7 +5,7 @@ const authForm = get("auth-form");
 const listForm = get("list-form");
 const filmForm = get("film-form");
 const draw = get("draw");
-const labels = { queued: "В очереди", started: "Начат", watched: "Просмотрен" };
+const labels = { queued: "В очереди", started: "Начат", watched: "Просмотрено" };
 let client;
 let user;
 let lists = [];
@@ -65,13 +65,27 @@ function render() {
     const row = element("li", "", "film");
     const info = element("div", "", "film-info");
     info.append(element("h3", film.title), element("p", `Добавил(а) ${film.author}`, "muted"));
-    row.append(info, element("span", labels[film.status], `status ${film.status}`));
-    if (film.status !== "watched") {
-      const watch = button("Отметить просмотренным", "quiet watch",
-        () => change("watch", active.id, film.key));
-      watch.setAttribute("aria-label", `Отметить «${film.title}» просмотренным`);
-      row.append(watch);
+    const actions = element("div", "", "film-actions");
+    const status = element("select", "", `status ${film.status}`);
+    status.disabled = busy;
+    status.setAttribute("aria-label", `Статус фильма «${film.title}»`);
+    for (const [value, label] of Object.entries(labels)) {
+      const option = element("option", label);
+      option.value = value;
+      status.append(option);
     }
+    status.value = film.status;
+    status.addEventListener("change", async () => {
+      await change(status.value, active.id, film.key);
+      if (activeId === active.id && document.activeElement === document.body) {
+        const index = lists.find((list) => list.id === active.id)?.films.findIndex(({ key }) => key === film.key);
+        get("films").children[index]?.querySelector("select")?.focus();
+      }
+    });
+    const remove = button("Удалить", "quiet remove-film", () => change("remove", active.id, film.key));
+    remove.setAttribute("aria-label", `Удалить «${film.title}» из списка`);
+    actions.append(status, remove);
+    row.append(info, actions);
     return row;
   }));
 }
@@ -110,6 +124,7 @@ async function change(action, listId, value = "", form) {
       selectedFilm = data;
       if (!data) notice("В этом списке больше нет фильмов в очереди.");
     }
+    if (action === "remove" && data === selectedFilm) selectedFilm = null;
     await refresh();
   } catch (error) {
     if (user?.id === actor) notice(error.message);
