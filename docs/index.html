@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Общие списки фильмов и случайный выбор для киновечера.">
+  <title>Киносписок</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./"><span aria-hidden="true" class="mark">▶</span> Киносписок</a>
+    <div class="account" id="account" hidden>
+      <span id="account-name"></span>
+      <button class="quiet" id="logout" type="button">Выйти</button>
+    </div>
+  </header>
+  <main>
+    <p class="notice" id="notice" role="status" hidden></p>
+    <section class="auth panel" id="auth" hidden>
+      <h1>Что посмотрим?</h1>
+      <p class="muted">Войдите, чтобы открыть общие списки фильмов.</p>
+      <form id="auth-form">
+        <label id="name-field" hidden>Ваше имя<input name="name" maxlength="50" autocomplete="nickname"></label>
+        <label>Почта<input name="email" type="email" autocomplete="email" required></label>
+        <label>Пароль<input name="password" type="password" autocomplete="current-password" required></label>
+        <button id="auth-submit" type="submit">Войти</button>
+      </form>
+      <button id="auth-toggle" class="quiet" type="button">Создать аккаунт</button>
+    </section>
+    <section id="workspace" hidden>
+      <div class="intro">
+        <h1>Что посмотрим?</h1>
+        <p class="muted">Собирайте фильмы вместе и выбирайте, что смотреть сегодня.</p>
+      </div>
+      <div class="layout">
+        <aside class="panel sidebar" aria-label="Списки фильмов">
+          <h2>Списки</h2>
+          <nav id="lists" aria-label="Выбор списка"></nav>
+          <form id="list-form">
+            <label>Новый список<input name="title" maxlength="100" required placeholder="Например, на выходные"></label>
+            <button class="quiet" type="submit">Создать список</button>
+          </form>
+        </aside>
+        <section class="panel content" aria-labelledby="list-title">
+          <div class="list-header">
+            <div><h2 id="list-title"></h2><p class="muted" id="list-owner"></p></div>
+            <button id="draw" type="button" hidden>Случайный фильм</button>
+          </div>
+          <div id="selection" class="selection" role="status" hidden></div>
+          <form id="film-form" hidden>
+            <label>Название фильма<input name="title" maxlength="200" required placeholder="Например, Прибытие"></label>
+            <button type="submit" class="quiet">Добавить</button>
+          </form>
+          <p class="muted" id="empty"></p>
+          <ul id="films"></ul>
+        </section>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
